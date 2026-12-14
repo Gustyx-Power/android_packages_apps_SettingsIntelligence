@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 Gustyx-Power
+     SPDX-License-Identifier: Apache-2.0
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true" android:drawable="@color/ios_pressed" />
+    <item android:state_focused="true" android:drawable="@color/ios_pressed" />
+    <item android:drawable="@android:color/transparent" />
+</selector>

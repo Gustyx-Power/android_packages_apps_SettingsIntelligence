@@ -20,9 +20,10 @@
     android:orientation="horizontal"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
-    android:background="?android:attr/selectableItemBackground"
-    android:minHeight="?android:attr/listPreferredItemHeight"
+    android:paddingEnd="16dp"
+    android:paddingVertical="10dp"
+    android:background="@drawable/ios_search_row"
+    android:minHeight="52dp"
     android:gravity="center_vertical">
 
     <ImageView
@@ -32,13 +33,15 @@
         android:scaleType="centerInside"
         android:layout_marginStart="@dimen/dashboard_tile_image_margin"
         android:layout_marginEnd="@dimen/dashboard_tile_image_margin"
+        android:tint="@color/ios_secondary"
         android:src="@drawable/ic_restore" />
 
     <TextView
         android:id="@android:id/title"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:layout_width="match_parent"
         android:gravity="center_vertical"
-        android:textAppearance="?android:attr/textAppearanceListItem" />
+        android:textSize="17sp"
+        android:textColor="@color/ios_label" />
 
 </LinearLayout>

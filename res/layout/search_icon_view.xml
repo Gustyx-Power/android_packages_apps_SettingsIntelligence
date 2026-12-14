@@ -19,7 +19,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/icon"
     android:layout_width="@dimen/dashboard_tile_image_size"
-    android:layout_height="match_parent"
+    android:layout_height="@dimen/dashboard_tile_image_size"
     android:scaleType="centerInside"
     android:layout_marginStart="@dimen/dashboard_tile_image_margin"
     android:layout_marginEnd="@dimen/dashboard_tile_image_margin" />

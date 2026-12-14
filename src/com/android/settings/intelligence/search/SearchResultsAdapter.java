@@ -95,6 +95,7 @@ public class SearchResultsAdapter extends RecyclerView.Adapter<SearchViewHolder>
         clearResults();
         mSearchResults.addAll(data);
         notifyDataSetChanged();
+        mFragment.onHistoryDisplayed(data.size());
     }
 
     public void clearResults() {

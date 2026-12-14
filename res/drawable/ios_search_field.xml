@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 Gustyx-Power
+     SPDX-License-Identifier: Apache-2.0
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <corners android:radius="32dp" />
+    <gradient android:angle="270" android:startColor="@color/ios_glass_base"
+        android:endColor="@color/ios_card" />
+    <stroke android:width="0.5dp" android:color="@color/ios_glass_edge" />
+</shape>

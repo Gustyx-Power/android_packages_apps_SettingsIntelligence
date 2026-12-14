@@ -24,11 +24,9 @@ import android.app.Activity;
 import android.content.Context;
 import android.os.Bundle;
 import androidx.annotation.VisibleForTesting;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.loader.content.Loader;
 import androidx.loader.app.LoaderManager;
+import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.fragment.app.Fragment;
@@ -43,6 +41,7 @@ import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.LinearLayout;
 import android.widget.SearchView;
+import android.widget.TextView;
 import android.widget.Toolbar;
 
 import com.android.settings.intelligence.R;
@@ -150,24 +149,21 @@ public class SearchFragment extends Fragment implements SearchView.OnQueryTextLi
         mResultsRecyclerView.setAdapter(mSearchAdapter);
         mResultsRecyclerView.setLayoutManager(new LinearLayoutManager(activity));
         mResultsRecyclerView.setItemAnimator(null);
+        mResultsRecyclerView.setClipToOutline(true);
+        final DividerItemDecoration divider = new DividerItemDecoration(activity,
+                DividerItemDecoration.VERTICAL);
+        divider.setDrawable(activity.getDrawable(R.drawable.ios_search_divider));
+        mResultsRecyclerView.addItemDecoration(divider);
         mResultsRecyclerView.addOnScrollListener(mScrollListener);
-        ViewCompat.setOnApplyWindowInsetsListener(mResultsRecyclerView, (v, windowInsets) -> {
-            final Insets insets = windowInsets.getInsets(
-                    WindowInsetsCompat.Type.systemBars()
-                            | WindowInsetsCompat.Type.displayCutout());
-            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(),
-                    insets.bottom);
-            return windowInsets;
-        });
 
         mNoResultsView = view.findViewById(R.id.no_results_layout);
 
         final Toolbar toolbar = view.findViewById(R.id.search_toolbar);
         activity.setActionBar(toolbar);
-        activity.getActionBar().setHomeAsUpIndicator(R.drawable.ic_arrow_back);
-        activity.getActionBar().setDisplayHomeAsUpEnabled(true);
+        activity.getActionBar().setDisplayShowTitleEnabled(false);
+        view.findViewById(R.id.ios_cancel).setOnClickListener(v -> activity.onNavigateUp());
 
-        mSearchView = toolbar.findViewById(R.id.search_view);
+        mSearchView = view.findViewById(R.id.search_view);
         mSearchView.setQuery(mQuery, false /* submitQuery */);
         mSearchView.setOnQueryTextListener(this);
         mSearchView.requestFocus();
@@ -220,10 +216,8 @@ public class SearchFragment extends Fragment implements SearchView.OnQueryTextLi
         mEnterQueryTimestampMs = System.currentTimeMillis();
         final boolean isEmptyQuery = TextUtils.isEmpty(query);
 
-        // Hide no-results-view when the new query is not a super-string of the previous
-        if (mQuery != null
-                && mNoResultsView.getVisibility() == View.VISIBLE
-                && query.length() < mQuery.length()) {
+        // An empty history and an unsuccessful search have different messages.
+        if (TextUtils.isEmpty(mQuery) || query.length() < mQuery.length()) {
             mNoResultsView.setVisibility(View.GONE);
         }
 
@@ -309,18 +303,29 @@ public class SearchFragment extends Fragment implements SearchView.OnQueryTextLi
         mSavedQueryController.saveQuery(mQuery);
     }
 
+    void onHistoryDisplayed(int count) {
+        if (mShowingSavedQuery && getView() != null) {
+            showMessage(count == 0, R.string.ios_search_prompt);
+        }
+    }
+
+    private void showMessage(boolean visible, int message) {
+        final TextView text = mNoResultsView.findViewById(R.id.ios_search_message);
+        text.setText(message);
+        mNoResultsView.setVisibility(visible ? View.VISIBLE : View.GONE);
+    }
+
     public void onSearchResultsDisplayed(int resultCount) {
         final long queryToResultLatencyMs = mEnterQueryTimestampMs > 0
                 ? System.currentTimeMillis() - mEnterQueryTimestampMs
                 : 0;
+        showMessage(resultCount == 0, R.string.search_no_results);
         if (resultCount == 0) {
-            mNoResultsView.setVisibility(View.VISIBLE);
             mMetricsFeatureProvider.logEvent(SettingsIntelligenceEvent.SHOW_SEARCH_NO_RESULT,
                     queryToResultLatencyMs);
             EventLog.writeEvent(90204 /* settings_latency*/, 1 /* query_to_result_latency */,
                     (int) queryToResultLatencyMs);
         } else {
-            mNoResultsView.setVisibility(View.GONE);
             mResultsRecyclerView.scrollToPosition(0);
             mMetricsFeatureProvider.logEvent(SettingsIntelligenceEvent.SHOW_SEARCH_RESULT,
                     queryToResultLatencyMs);

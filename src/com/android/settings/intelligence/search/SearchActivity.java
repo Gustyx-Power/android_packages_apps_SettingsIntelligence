@@ -44,8 +44,10 @@ public class SearchActivity extends FragmentActivity {
         ViewCompat.setOnApplyWindowInsetsListener(root, (view, windowInsets) -> {
             final Insets insets = windowInsets.getInsets(
                     WindowInsetsCompat.Type.systemBars()
-                            | WindowInsetsCompat.Type.displayCutout());
-            view.setPadding(insets.left, insets.top, insets.right, 0);
+                            | WindowInsetsCompat.Type.displayCutout()
+                            | WindowInsetsCompat.Type.ime());
+            // Keep the editor and the last result above whichever bottom inset is larger.
+            view.setPadding(insets.left, insets.top, insets.right, insets.bottom);
             return windowInsets;
         });
 
