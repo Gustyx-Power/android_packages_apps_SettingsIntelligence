@@ -97,6 +97,7 @@
             android:layout_weight="1"
             android:layout_height="wrap_content"
             android:minHeight="52dp"
+            android:importantForAccessibility="no"
             android:paddingStart="16dp"
             android:baselineAligned="false"
             android:gravity="center_vertical"

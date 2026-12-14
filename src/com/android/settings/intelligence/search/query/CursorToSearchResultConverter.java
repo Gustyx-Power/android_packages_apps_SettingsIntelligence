@@ -178,6 +178,12 @@ public class CursorToSearchResultConverter {
         }
         try {
             final Drawable drawable = packageContext.getDrawable(iconId);
+            // The white Settings glyphs normally sit on colored tiles, absent in search.
+            if (drawable != null && "com.android.settings".equals(pkgName)
+                    && packageContext.getResources().getResourceEntryName(iconId)
+                            .startsWith("ios_glyph_")) {
+                drawable.mutate().setTint(mContext.getColor(R.color.ios_secondary));
+            }
             Log.d(TAG, "Returning icon, id :" + iconId);
             return drawable;
         } catch (Resources.NotFoundException nfe) {

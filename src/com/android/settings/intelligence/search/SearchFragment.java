@@ -167,6 +167,7 @@ public class SearchFragment extends Fragment implements SearchView.OnQueryTextLi
         mSearchView.setQuery(mQuery, false /* submitQuery */);
         mSearchView.setOnQueryTextListener(this);
         mSearchView.requestFocus();
+        view.findViewById(R.id.search_bar).setOnClickListener(v -> mSearchView.setIconified(false));
 
         return view;
     }
