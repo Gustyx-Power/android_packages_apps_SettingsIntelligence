@@ -39,8 +39,6 @@ public class SearchResultsAdapter extends RecyclerView.Adapter<SearchViewHolder>
     public SearchResultsAdapter(SearchFragment fragment) {
         mFragment = fragment;
         mSearchResults = new ArrayList<>();
-
-        setHasStableIds(true);
     }
 
     @Override
@@ -72,11 +70,6 @@ public class SearchResultsAdapter extends RecyclerView.Adapter<SearchViewHolder>
     @Override
     public void onBindViewHolder(SearchViewHolder holder, int position) {
         holder.onBind(mFragment, mSearchResults.get(position));
-    }
-
-    @Override
-    public long getItemId(int position) {
-        return mSearchResults.get(position).hashCode();
     }
 
     @Override

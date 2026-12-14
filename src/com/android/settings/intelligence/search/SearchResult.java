@@ -21,7 +21,9 @@ import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
 import android.util.Log;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Data class as an interface for all Search Results.
@@ -84,13 +86,16 @@ public class SearchResult implements Comparable<SearchResult> {
      */
     public final Drawable icon;
 
-    /**
-     * A unique key for this object.
-     */
+    /** The original provider key used for ranking and metrics. */
     public final String dataKey;
+
+    // Two pages can use the same preference key. The indexed intent includes the target
+    // fragment and its arguments, which Intent.filterEquals would ignore.
+    private final byte[] mIndexedPayload;
 
     protected SearchResult(Builder builder) {
         dataKey = builder.mDataKey;
+        mIndexedPayload = builder.mIndexedPayload;
         title = builder.mTitle;
         summary = builder.mSummary;
         breadcrumbs = builder.mBreadcrumbs;
@@ -116,12 +121,14 @@ public class SearchResult implements Comparable<SearchResult> {
         if (!(that instanceof SearchResult)) {
             return false;
         }
-        return TextUtils.equals(dataKey, ((SearchResult) that).dataKey);
+        final SearchResult other = (SearchResult) that;
+        return viewType == other.viewType && TextUtils.equals(dataKey, other.dataKey)
+                && Arrays.equals(mIndexedPayload, other.mIndexedPayload);
     }
 
     @Override
     public int hashCode() {
-        return dataKey.hashCode();
+        return Objects.hash(viewType, dataKey, Arrays.hashCode(mIndexedPayload));
     }
 
     public static class Builder {
@@ -130,6 +137,7 @@ public class SearchResult implements Comparable<SearchResult> {
         private List<String> mBreadcrumbs;
         private int mRank = 42;
         private ResultPayload mResultPayload;
+        private byte[] mIndexedPayload;
         private Drawable mIcon;
         private String mDataKey;
 
@@ -162,6 +170,11 @@ public class SearchResult implements Comparable<SearchResult> {
 
         public Builder setPayload(ResultPayload payload) {
             mResultPayload = payload;
+            return this;
+        }
+
+        public Builder setIndexedPayload(byte[] payload) {
+            mIndexedPayload = payload;
             return this;
         }
 

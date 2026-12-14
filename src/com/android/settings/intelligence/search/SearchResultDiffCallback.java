@@ -17,9 +17,12 @@
 
 package com.android.settings.intelligence.search;
 
+import android.text.TextUtils;
+
 import androidx.recyclerview.widget.DiffUtil;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Callback for DiffUtil to elegantly update search data when the query changes.
@@ -52,6 +55,10 @@ public class SearchResultDiffCallback extends DiffUtil.Callback {
 
     @Override
     public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-        return mOldList.get(oldItemPosition).equals(mNewList.get(newItemPosition));
+        final SearchResult oldResult = mOldList.get(oldItemPosition);
+        final SearchResult newResult = mNewList.get(newItemPosition);
+        return TextUtils.equals(oldResult.title, newResult.title)
+                && TextUtils.equals(oldResult.summary, newResult.summary)
+                && Objects.equals(oldResult.breadcrumbs, newResult.breadcrumbs);
     }
 }

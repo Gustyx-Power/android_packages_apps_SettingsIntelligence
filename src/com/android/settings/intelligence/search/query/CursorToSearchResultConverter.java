@@ -148,6 +148,7 @@ public class CursorToSearchResultConverter {
                 .addBreadcrumbs(breadcrumbs)
                 .setRank(rank)
                 .setIcon(icon)
+                .setIndexedPayload(marshalledPayload)
                 .setPayload(payload);
         return builder.build();
     }
