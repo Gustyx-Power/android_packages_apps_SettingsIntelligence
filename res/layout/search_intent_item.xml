@@ -49,4 +49,11 @@
 
         <include layout="@layout/search_breadcrumb_view"/>
     </LinearLayout>
+
+    <ImageView
+        android:layout_width="8dp"
+        android:layout_height="14dp"
+        android:layout_marginStart="8dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ios_result_chevron" />
 </LinearLayout>

@@ -76,9 +76,11 @@ public abstract class SearchViewHolder extends RecyclerView.ViewHolder {
             AppSearchResult appResult = (AppSearchResult) result;
             PackageManager pm = fragment.getActivity().getPackageManager();
             iconView.setImageDrawable(appResult.info.loadIcon(pm));
-        } else {
-            // Valid even when result.icon is null.
+        } else if (result.icon != null) {
             iconView.setImageDrawable(result.icon);
+        } else {
+            // Many indexed preferences have no icon. Keep the text aligned with app results.
+            iconView.setImageResource(R.drawable.ic_search_24dp);
         }
 
         bindBreadcrumbView(result);
