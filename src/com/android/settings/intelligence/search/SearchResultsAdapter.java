@@ -18,6 +18,7 @@
 package com.android.settings.intelligence.search;
 
 import android.content.Context;
+import android.text.TextUtils;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 import android.view.LayoutInflater;
@@ -92,15 +93,14 @@ public class SearchResultsAdapter extends RecyclerView.Adapter<SearchViewHolder>
      * Displays recent searched queries.
      */
     public void displaySavedQuery(List<? extends SearchResult> data) {
-        clearResults();
+        // A history reload can finish after the user has already entered another query.
+        if (!mFragment.mShowingSavedQuery || !TextUtils.isEmpty(mFragment.getQuery())) {
+            return;
+        }
+        mSearchResults.clear();
         mSearchResults.addAll(data);
         notifyDataSetChanged();
         mFragment.onHistoryDisplayed(data.size());
-    }
-
-    public void clearResults() {
-        mSearchResults.clear();
-        notifyDataSetChanged();
     }
 
     public void postSearchResults(List<? extends SearchResult> newSearchResults) {

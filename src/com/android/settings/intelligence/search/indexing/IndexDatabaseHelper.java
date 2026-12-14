@@ -149,7 +149,7 @@ public class IndexDatabaseHelper extends SQLiteOpenHelper {
                     ")";
 
     private static final String CREATE_SAVED_QUERIES_TABLE =
-            "CREATE TABLE " + Tables.TABLE_SAVED_QUERIES +
+            "CREATE TABLE IF NOT EXISTS " + Tables.TABLE_SAVED_QUERIES +
                     "(" +
                     SavedQueriesColumns.QUERY + " VARCHAR(64) NOT NULL" +
                     ", " +
@@ -268,28 +268,25 @@ public class IndexDatabaseHelper extends SQLiteOpenHelper {
 
     @VisibleForTesting
     static String buildProviderVersionedNames(Context context, List<ResolveInfo> providers) {
-        // TODO Refactor update test to reflect version code change.
+        // Platform APKs can change resources without changing their SDK-based version code.
         try {
             StringBuilder sb = new StringBuilder();
             for (ResolveInfo info : providers) {
-                String packageName = info.providerInfo.packageName;
-                PackageInfo packageInfo = context.getPackageManager().getPackageInfo(packageName,
-                        0 /* flags */);
-                sb.append(packageName)
-                        .append(':')
-                        .append(packageInfo.versionCode)
-                        .append(',');
+                appendPackageVersion(sb, context, info.providerInfo.packageName);
             }
-            // add SettingsIntelligence version as well.
-            sb.append(context.getPackageName())
-                    .append(':')
-                    .append(context.getPackageManager()
-                            .getPackageInfo(context.getPackageName(), 0 /* flags */).versionCode);
+            appendPackageVersion(sb, context, context.getPackageName());
             return sb.toString();
         } catch (PackageManager.NameNotFoundException e) {
             Log.d(TAG, "Could not find package name in provider", e);
         }
         return "";
+    }
+
+    private static void appendPackageVersion(StringBuilder versions, Context context, String name)
+            throws PackageManager.NameNotFoundException {
+        final PackageInfo info = context.getPackageManager().getPackageInfo(name, 0);
+        versions.append(name).append(':').append(info.getLongVersionCode())
+                .append(':').append(info.lastUpdateTime).append(',');
     }
 
     /**
@@ -347,9 +344,9 @@ public class IndexDatabaseHelper extends SQLiteOpenHelper {
     }
 
     private void dropTables(SQLiteDatabase db) {
+        // Saved searches are user data and do not depend on the locale or the indexed APKs.
         db.execSQL("DROP TABLE IF EXISTS " + Tables.TABLE_META_INDEX);
         db.execSQL("DROP TABLE IF EXISTS " + Tables.TABLE_PREFS_INDEX);
-        db.execSQL("DROP TABLE IF EXISTS " + Tables.TABLE_SAVED_QUERIES);
         db.execSQL("DROP TABLE IF EXISTS " + Tables.TABLE_SITE_MAP);
     }
 }
