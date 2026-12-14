@@ -37,7 +37,9 @@ import com.android.settings.intelligence.search.sitemap.SiteMapManager;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Search loader for installed apps.
@@ -76,34 +78,28 @@ public class InstalledAppResultTask extends SearchQueryTask.QueryWorker {
                         | PackageManager.MATCH_DISABLED_UNTIL_USED_COMPONENTS
                         | PackageManager.MATCH_INSTANT);
 
+        // Most apps have no ModuleInfo. Fetch the hidden modules once per query instead of
+        // treating a missing module as a missing application.
+        final Set<String> hiddenModules = new HashSet<>();
+        for (ModuleInfo module : mPackageManager.getInstalledModules(0)) {
+            if (module.isHidden()) {
+                hiddenModules.add(module.getPackageName());
+            }
+        }
+
         for (ApplicationInfo info : appsInfo) {
+            if (info.isResourceOverlay() || hiddenModules.contains(info.packageName)) {
+                continue;
+            }
             if (!info.enabled
                     && mPackageManager.getApplicationEnabledSetting(info.packageName)
                     != PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER) {
                 // Disabled by something other than user, skip.
                 continue;
             }
-            try {
-                ModuleInfo moduleInfo = mPackageManager.getModuleInfo(info.packageName, 0);
-                if(moduleInfo.isHidden()) {
-                    // The app is hidden, skip
-                    continue;
-                }
-            } catch (PackageManager.NameNotFoundException e) {
-                // this should not happen here
-                continue;
-            }
-
             final CharSequence label = info.loadLabel(mPackageManager);
             final int wordDiff = SearchQueryUtils.getWordDifference(label.toString(), mQuery);
             if (wordDiff == SearchQueryUtils.NAME_NO_MATCH) {
-                continue;
-            }
-
-            // Resource overlays (e.g. icon packs) add no useful info or settings, showing
-            // them clutters the results and can lead to assumptions (like gestures working
-            // on a device with hw keys)
-            if (info.isResourceOverlay()) {
                 continue;
             }
 
@@ -119,7 +115,7 @@ public class InstalledAppResultTask extends SearchQueryTask.QueryWorker {
             final AppSearchResult.Builder builder = new AppSearchResult.Builder();
             builder.setAppInfo(info)
                     .setDataKey(info.packageName)
-                    .setTitle(info.loadLabel(mPackageManager))
+                    .setTitle(label)
                     .setRank(getRank(wordDiff))
                     .addBreadcrumbs(getBreadCrumb())
                     .setPayload(new ResultPayload(intent));
